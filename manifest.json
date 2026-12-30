@@ -1,1 +1,22 @@
-
+{
+  "name": "Aplikasi Layanan KUA",
+  "short_name": "Layanan KUA",
+  "description": "Aplikasi mandiri cek berkas, Bimwin, dan Taukil Wali KUA Kecamatan Kalianda.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f7f5",
+  "theme_color": "#0f6b4a",
+  "icons": [
+    {
+      "src": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhqHppcBvGzu7qcqZf8sZ2flO0rmO91qnDBAtADqHmC1oeVSnRG4Bu1ZbTIkqtH-beSO9U0bUEGtnsZyKzF84PY1_FHqDKTpInuGUr_vR7DisKgj5CXSewCxfdpxHC0X6ds9xwF5EXznsBzW4HP4jDoryD3oQx0eqgj903xNy-uOGx6eaq65uAT1sghjYsd/s192/Logo%20Kemen.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhqHppcBvGzu7qcqZf8sZ2flO0rmO91qnDBAtADqHmC1oeVSnRG4Bu1ZbTIkqtH-beSO9U0bUEGtnsZyKzF84PY1_FHqDKTpInuGUr_vR7DisKgj5CXSewCxfdpxHC0X6ds9xwF5EXznsBzW4HP4jDoryD3oQx0eqgj903xNy-uOGx6eaq65uAT1sghjYsd/s512/Logo%20Kemen.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
