@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f6b4a" />
+  <title>Aplikasi Layanan KUA — KUA Kecamatan Kalianda</title>
+  <link rel="manifest" href="./manifest.json" />
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <style>
+    :root {
+      --bg: #f4f7f5;
+      --surface: #ffffff;
+      --subtle: #eef3f0;
+      --text: #18221d;
+      --muted: #5a6962;
+      --primary: #0f6b4a;
+      --primary-hover: #0b5339;
+      --soft: #e3f3ec;
+      --border: #dce5e0;
+      --warn-bg: #fff6e5;
+      --warn-text: #8a5300;
+      --ok-bg: #e4f5ec;
+      --ok-text: #135c3b;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(15, 35, 25, 0.06);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header.app-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--primary);
+      color: #fff;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand strong { display: block; font-size: 16px; }
+    .brand span { font-size: 12px; opacity: 0.9; }
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .container { max-width: 980px; margin: 16px auto; padding: 0 14px 36px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .lock-box { padding: 20px; border-left: 4px solid var(--primary); }
+    .pill {
+      display: inline-block;
+      background: var(--soft);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .tabs { display: flex; flex-wrap: wrap; background: var(--subtle); border-bottom: 1px solid var(--border); }
+    .tab-btn {
+      flex: 1 1 180px;
+      padding: 12px 10px;
+      border: 0;
+      border-bottom: 3px solid transparent;
+      background: transparent;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .tab-btn.is-active { color: var(--primary); background: var(--surface); border-bottom-color: var(--primary); }
+    .section { padding: 18px; }
+    .fieldset {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      background: #fafcfb;
+    }
+    .fieldset-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--primary);
+      margin: 0 0 10px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 5px;
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 12.5px; font-weight: 600; margin-bottom: 4px; }
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font: inherit;
+      font-size: 13.5px;
+      background: #fff;
+    }
+    .checks { background: var(--subtle); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-bottom: 14px; }
+    .check { display: flex; gap: 8px; align-items: flex-start; font-size: 13.5px; margin-bottom: 7px; cursor: pointer; }
+    .result { background: #fafcfb; border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 14px; }
+    .doc-list { list-style: none; margin: 0 0 10px; padding: 0; }
+    .doc-list li { padding: 6px 0; border-bottom: 1px dashed var(--border); font-size: 13.5px; display: flex; gap: 8px; }
+    .tag { background: var(--warn-bg); color: var(--warn-text); font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px; white-space: nowrap; }
+    .upload-box { border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 14px; }
+    .slot { border: 1px dashed var(--border); border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; background: #fcfdfb; }
+    .slot-top { display: flex; justify-content: space-between; gap: 6px; margin-bottom: 6px; font-size: 13px; font-weight: 600; }
+    .file-ok { font-size: 12px; color: var(--primary); font-weight: 600; margin-top: 4px; }
+    .file-err { font-size: 12px; color: #b42318; font-weight: 600; margin-top: 4px; }
+    .warn { background: var(--warn-bg); color: var(--warn-text); border-radius: 8px; padding: 9px 12px; font-size: 12.5px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn {
+      padding: 9px 14px;
+      border: 0;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 13.5px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: var(--subtle); color: var(--text); border: 1px solid var(--border); }
+    .btn-wa { background: #128c7e; color: #fff; }
+    .btn-light { background: var(--soft); color: var(--primary-hover); }
+    .btn-outline { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.45); }
+    .receipt { margin-top: 14px; padding: 14px; border-radius: 10px; background: var(--ok-bg); color: var(--ok-text); border: 1px solid #b8e3cb; display: none; }
+    .receipt.is-visible { display: block; }
+    .err-text { color: #b42318; font-size: 12.5px; font-weight: 600; margin-top: 8px; display: none; }
+    .err-text.is-visible { display: block; }
+    .note { font-size: 12px; color: var(--muted); margin-top: 8px; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <strong>Aplikasi Layanan KUA</strong>
+      <span>KUA Kecamatan Kalianda • Mandiri PWA</span>
+    </div>
+    <div class="header-actions">
+      <button type="button" id="btnInstall" class="btn btn-light" hidden>Install Aplikasi</button>
+      <button type="button" id="btnLockAdmin" class="btn btn-outline" hidden>Kunci Admin</button>
+      <a class="btn btn-outline" href="https://penghulu9.blogspot.com/" target="_blank" rel="noopener">Portal Blog</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="lockBox" class="card lock-box">
+      <span class="pill">Akses Terbatas Admin</span>
+      <h2 style="margin:0 0 4px;">Masuk Aplikasi Layanan KUA</h2>
+      <p class="note" style="margin:0 0 12px;">Masukkan kata sandi admin untuk mengakses cek berkas, Bimwin, dan Iqrar Taukil Wali.</p>
+      <form id="lockForm" class="actions">
+        <input type="password" id="passInput" class="input" style="max-width:280px;" placeholder="Kata sandi admin" autocomplete="current-password" required />
+        <button type="submit" class="btn btn-primary">Masuk Admin</button>
+      </form>
+      <div id="lockErr" class="err-text">Kata sandi admin salah. Silakan coba lagi.</div>
+    </section>
+
+    <section id="appShell" class="card" hidden>
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab-btn is-active" id="tabChecklist" role="tab">1. Cek &amp; Upload Berkas</button>
+        <button type="button" class="tab-btn" id="tabBimwin" role="tab">2. Pendaftaran Bimwin</button>
+        <button type="button" class="tab-btn" id="tabTaukil" role="tab">3. Taukil Wali Bil Kitabah</button>
+      </div>
+
+      <!-- TAB 1 -->
+      <div class="section" id="panelChecklist">
+        <h3 style="margin:0 0 4px;">Cek Persyaratan &amp; Upload Berkas</h3>
+        <p class="note" style="margin:0 0 14px;">JPG, PNG, WEBP, atau PDF (maks. 3 MB/file; digabung otomatis menjadi 1 PDF).</p>
+        <div class="grid">
+          <div class="field">
+            <label for="serviceType">Jenis Layanan</label>
+            <select id="serviceType" class="select">
+              <option value="Pendaftaran Nikah">Pendaftaran Nikah</option>
+              <option value="Rekomendasi Nikah">Rekomendasi Nikah (Menumpang Nikah)</option>
+              <option value="Taukil Wali">Taukil Wali</option>
+              <option value="Pencatatan Rujuk">Pencatatan Rujuk</option>
+              <option value="Duplikat / Buku Pengganti">Duplikat / Buku Nikah Hilang atau Rusak</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="applicantName">Nama Pemohon / Catin</label>
+            <input type="text" id="applicantName" class="input" placeholder="Contoh: Rian &amp; Melati" />
+          </div>
+        </div>
+        <div class="grid">
+          <div class="field">
+            <label for="applicantPhone">Nomor WhatsApp Aktif</label>
+            <input type="tel" id="applicantPhone" class="input" placeholder="0812xxxxxxxx" />
+          </div>
+          <div class="field">
+            <label for="targetDate">Rencana Tanggal Layanan / Akad</label>
+            <input type="date" id="targetDate" class="input" />
+          </div>
+        </div>
+        <div class="checks">
+          <label class="check"><input type="checkbox" id="condLuarWilayah" /><span>Akad nikah di luar wilayah KUA domisili / menumpang nikah</span></label>
+          <label class="check"><input type="checkbox" id="condDudaJanda" /><span>Salah satu atau kedua calon pengantin berstatus duda atau janda</span></label>
+          <label class="check"><input type="checkbox" id="condUsiaKhusus" /><span>Usia di bawah 21 tahun (izin orang tua/wali) atau di bawah 19 tahun (dispensasi pengadilan)</span></label>
+          <label class="check"><input type="checkbox" id="condTniPolri" /><span>Calon pengantin anggota TNI atau Polri</span></label>
+          <label class="check"><input type="checkbox" id="condWna" /><span>Melibatkan Warga Negara Asing (WNA) atau dokumen luar negeri</span></label>
+        </div>
+        <div class="result">
+          <h4 id="checklistHeading" style="margin:0 0 8px;color:var(--primary);">Daftar Berkas yang Disiapkan</h4>
+          <ul id="docList" class="doc-list"></ul>
+          <div class="warn"><strong>Sinkronisasi Data:</strong> Pastikan nama, NIK, TTL, dan ejaan pada KTP, KK, serta akta kelahiran selaras.</div>
+        </div>
+        <div class="upload-box">
+          <div class="slot-top">
+            <strong id="uploadHeading">Unggah Berkas</strong>
+            <span id="uploadCounter" class="note" style="margin:0;">0 berkas dipilih</span>
+          </div>
+          <div id="uploadSlots"></div>
+        </div>
+        <div class="actions">
+          <button type="button" id="btnSaveChecklist" class="btn btn-primary">Gabung &amp; Kirim Berkas (1 File PDF)</button>
+          <button type="button" id="btnPrintChecklist" class="btn btn-secondary">Cetak Checklist</button>
+          <button type="button" id="btnCopyChecklist" class="btn btn-secondary">Salin Daftar Berkas</button>
+        </div>
+        <div id="checklistReceipt" class="receipt"></div>
+      </div>
+
+      <!-- TAB 2 -->
+      <div class="section" id="panelBimwin" hidden>
+        <h3 style="margin:0 0 10px;">Pendaftaran Bimbingan Perkawinan (Bimwin)</h3>
+        <form id="bimwinForm">
+          <div class="grid">
+            <div class="field"><label for="groomName">Calon Pengantin Pria *</label><input type="text" id="groomName" class="input" required /></div>
+            <div class="field"><label for="brideName">Calon Pengantin Wanita *</label><input type="text" id="brideName" class="input" required /></div>
+          </div>
+          <div class="grid">
+            <div class="field"><label for="bimwinPhone">Nomor WhatsApp *</label><input type="tel" id="bimwinPhone" class="input" required /></div>
+            <div class="field"><label for="bimwinEmail">Email (Opsional)</label><input type="email" id="bimwinEmail" class="input" /></div>
+          </div>
+          <div class="grid">
+            <div class="field"><label for="akadDate">Rencana Tanggal Akad *</label><input type="date" id="akadDate" class="input" required /></div>
+            <div class="field">
+              <label for="bimwinMode">Moda Bimbingan *</label>
+              <select id="bimwinMode" class="select" required>
+                <option value="Daring (Kelas Virtual)">Daring (Kelas Virtual)</option>
+                <option value="Tatap Muka di KUA">Tatap Muka di KUA</option>
+              </select>
+            </div>
+          </div>
+          <div class="field"><label for="bimwinNote">Catatan</label><textarea id="bimwinNote" class="textarea" rows="3"></textarea></div>
+          <div class="actions">
+            <button type="submit" id="btnSubmitBimwin" class="btn btn-primary">Kirim Pendaftaran Bimwin</button>
+            <button type="reset" class="btn btn-secondary">Reset Form</button>
+          </div>
+        </form>
+        <div id="bimwinReceipt" class="receipt"></div>
+      </div>
+
+      <!-- TAB 3 -->
+      <div class="section" id="panelTaukil" hidden>
+        <h3 style="margin:0 0 10px;">Formulir Iqrar Taukil Wali Bil Kitabah</h3>
+        <form id="taukilForm">
+          <div class="fieldset">
+            <div class="fieldset-title">A. Data Wali yang Beriqrar</div>
+            <div class="grid">
+              <div class="field"><label>Nama Lengkap &amp; Alias *</label><input type="text" id="twWaliNama" class="input" required /></div>
+              <div class="field"><label>Bin *</label><input type="text" id="twWaliBin" class="input" required /></div>
+              <div class="field"><label>NIK *</label><input type="text" id="twWaliNik" class="input" required /></div>
+              <div class="field"><label>Tempat &amp; Tanggal Lahir *</label><input type="text" id="twWaliTtl" class="input" required /></div>
+              <div class="field"><label>Kewarganegaraan</label><input type="text" id="twWaliWarga" class="input" value="WNI" /></div>
+              <div class="field"><label>Agama</label><input type="text" id="twWaliAgama" class="input" value="Islam" /></div>
+              <div class="field"><label>Pekerjaan *</label><input type="text" id="twWaliKerja" class="input" required /></div>
+              <div class="field"><label>Hubungan Wali *</label><input type="text" id="twWaliHub" class="input" value="Ayah Kandung" required /></div>
+            </div>
+            <div class="field"><label>Alamat *</label><input type="text" id="twWaliAlamat" class="input" required /></div>
+            <div class="field"><label>Berwakil Wali Kepada</label><input type="text" id="twWakil" class="input" value="Penghulu/PPN Kec. Kalianda" /></div>
+          </div>
+
+          <div class="fieldset">
+            <div class="fieldset-title">B. Data Calon Pengantin Wanita (CPW)</div>
+            <div class="grid">
+              <div class="field"><label>Nama Lengkap *</label><input type="text" id="twCpwNama" class="input" required /></div>
+              <div class="field"><label>NIK *</label><input type="text" id="twCpwNik" class="input" required /></div>
+              <div class="field"><label>Tempat &amp; Tanggal Lahir *</label><input type="text" id="twCpwTtl" class="input" required /></div>
+              <div class="field"><label>Kewarganegaraan</label><input type="text" id="twCpwWarga" class="input" value="WNI" /></div>
+              <div class="field"><label>Agama</label><input type="text" id="twCpwAgama" class="input" value="Islam" /></div>
+              <div class="field"><label>Pekerjaan *</label><input type="text" id="twCpwKerja" class="input" required /></div>
+            </div>
+            <div class="field"><label>Alamat *</label><input type="text" id="twCpwAlamat" class="input" required /></div>
+          </div>
+
+          <div class="fieldset">
+            <div class="fieldset-title">C. Data Calon Pengantin Pria (CPP)</div>
+            <div class="grid">
+              <div class="field"><label>Nama Lengkap *</label><input type="text" id="twCppNama" class="input" required /></div>
+              <div class="field"><label>NIK *</label><input type="text" id="twCppNik" class="input" required /></div>
+              <div class="field"><label>Tempat &amp; Tanggal Lahir *</label><input type="text" id="twCppTtl" class="input" required /></div>
+              <div class="field"><label>Kewarganegaraan</label><input type="text" id="twCppWarga" class="input" value="WNI" /></div>
+              <div class="field"><label>Agama</label><input type="text" id="twCppAgama" class="input" value="Islam" /></div>
+              <div class="field"><label>Pekerjaan *</label><input type="text" id="twCppKerja" class="input" required /></div>
+            </div>
+            <div class="field"><label>Alamat *</label><input type="text" id="twCppAlamat" class="input" required /></div>
+          </div>
+
+          <div class="fieldset">
+            <div class="fieldset-title">D. Data Saksi I &amp; Saksi II</div>
+            <div class="grid">
+              <div>
+                <div class="field"><label>Nama Saksi I *</label><input type="text" id="twS1Nama" class="input" required /></div>
+                <div class="field"><label>Umur Saksi I *</label><input type="text" id="twS1Umur" class="input" required /></div>
+                <div class="field"><label>Agama Saksi I</label><input type="text" id="twS1Agama" class="input" value="Islam" /></div>
+                <div class="field"><label>Alamat Saksi I *</label><input type="text" id="twS1Alamat" class="input" required /></div>
+              </div>
+              <div>
+                <div class="field"><label>Nama Saksi II *</label><input type="text" id="twS2Nama" class="input" required /></div>
+                <div class="field"><label>Umur Saksi II *</label><input type="text" id="twS2Umur" class="input" required /></div>
+                <div class="field"><label>Agama Saksi II</label><input type="text" id="twS2Agama" class="input" value="Islam" /></div>
+                <div class="field"><label>Alamat Saksi II *</label><input type="text" id="twS2Alamat" class="input" required /></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="fieldset">
+            <div class="fieldset-title">E. Tanggal Surat &amp; Pejabat Mengetahui</div>
+            <div class="grid">
+              <div class="field"><label>Kota / Tanggal Surat *</label><input type="text" id="twTglSurat" class="input" required /></div>
+              <div class="field"><label>Nama Kepala KUA / Penghulu</label><input type="text" id="twKepalaNama" class="input" value="SUPYANUDDIN, S.Ag., M.Pd" /></div>
+              <div class="field"><label>NIP</label><input type="text" id="twKepalaNip" class="input" value="19690801 200501 1 002" /></div>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button type="submit" class="btn btn-primary">Cetak / Simpan PDF Taukil Wali</button>
+            <button type="button" id="btnDownloadDoc" class="btn btn-secondary">Unduh Draf Word (.doc)</button>
+            <button type="button" id="btnSendTaukilWa" class="btn btn-wa">Kirim Konfirmasi WhatsApp</button>
+            <button type="reset" class="btn btn-secondary">Reset Form</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <script src="./app.js"></script>
+</body>
+</html>
